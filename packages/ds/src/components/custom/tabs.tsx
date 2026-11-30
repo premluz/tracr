@@ -19,7 +19,7 @@ export interface TabItem {
   label?: string
   icon?: React.ReactNode
   badge?: number | string
-  /** Override tooltip text; defaults to full label when label is present */
+  /** Optional tooltip text (intended for icon-only tabs) */
   tooltip?: string
   disabled?: boolean
 }
@@ -89,7 +89,7 @@ export function TabsNav({
       >
         {items.map((item) => {
           const isActive   = item.id === activeId
-          const tipText    = item.tooltip ?? item.label
+          const tipText    = item.tooltip
 
           const tabBtn = (
             <button

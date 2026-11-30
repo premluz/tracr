@@ -11,6 +11,7 @@ import {
 
 export interface SidebarNavGroup {
   label: string
+  badge?: React.ReactNode
   items: SidebarNavItem[]
 }
 
@@ -72,8 +73,11 @@ export function SidebarNav({
         {groups.map((group) => (
           <div key={group.label}>
             {!collapsed && (
-              <div className="mb-1 flex items-center px-2">
+              <div className="mb-1 flex items-center justify-between gap-2 px-2">
                 <span className="eyebrow">{group.label}</span>
+                {group.badge ? (
+                  <span className="shrink-0">{group.badge}</span>
+                ) : null}
               </div>
             )}
             <div className="flex flex-col gap-0.5">
@@ -132,6 +136,36 @@ export function SidebarNav({
 
       {/* Bottom items */}
       <div className={cn("flex flex-col gap-0.5 py-2", collapsed ? "px-2" : "px-3")}>
+        {/* Collapse/Expand button - always visible */}
+        {onCollapsedChange && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => onCollapsedChange(!collapsed)}
+                className={cn(
+                  "group flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-2 text-sm font-medium transition-colors",
+                  "text-text-secondary hover:bg-surface-1 hover:text-text-primary",
+                  collapsed && "justify-center px-1"
+                )}
+              >
+                <span className={cn(
+                  "flex shrink-0 items-center justify-center text-text-muted group-hover:text-text-secondary",
+                  collapsed ? "size-5" : "size-4"
+                )}>
+                  <CollapseMenuIcon className={cn("size-4", collapsed && "scale-x-[-1]")} />
+                </span>
+                {!collapsed && <span className="flex-1 truncate text-left">Collapse</span>}
+              </button>
+            </TooltipTrigger>
+            {collapsed && (
+              <TooltipContent side="right" sideOffset={8}>
+                Expand
+              </TooltipContent>
+            )}
+          </Tooltip>
+        )}
+
         {bottomItems.map((item) => {
           const button = (
             <button
@@ -163,36 +197,6 @@ export function SidebarNav({
             </Tooltip>
           ) : button
         })}
-
-        {/* Collapse/Expand button - always visible */}
-        {onCollapsedChange && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={() => onCollapsedChange(!collapsed)}
-                className={cn(
-                  "group flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-2 text-sm font-medium transition-colors",
-                  "text-text-secondary hover:bg-surface-1 hover:text-text-primary",
-                  collapsed && "justify-center px-1"
-                )}
-              >
-                <span className={cn(
-                  "flex shrink-0 items-center justify-center text-text-muted group-hover:text-text-secondary",
-                  collapsed ? "size-5" : "size-4"
-                )}>
-                  <CollapseMenuIcon className={cn("size-4", collapsed && "scale-x-[-1]")} />
-                </span>
-                {!collapsed && <span className="flex-1 truncate text-left">Collapse</span>}
-              </button>
-            </TooltipTrigger>
-            {collapsed && (
-              <TooltipContent side="right" sideOffset={8}>
-                Expand
-              </TooltipContent>
-            )}
-          </Tooltip>
-        )}
       </div>
     </div>
     </TooltipProvider>

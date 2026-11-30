@@ -126,22 +126,18 @@ function PolishedInventoryPage({ scenario }: { scenario?: number }) {
 
   const groupsWithCount = React.useMemo(
     () =>
-      navGroups.map((group) => {
-        const items = group.items.map((item) => {
-          const withBadge =
-            group.label === "Inventory" && item.id === "polished"
-              ? { ...item, badge: <InventoryCount n={ALL_DIAMONDS.length} /> }
-              : item
-
-          return {
-            ...withBadge,
-            active: withBadge.id === activeNav,
-            onClick: () => setActiveNav(withBadge.id),
-          }
-        })
-
-        return { ...group, items }
-      }),
+      navGroups.map((group) => ({
+        ...group,
+        badge:
+          group.label === "Inventory" ? (
+            <InventoryCount n={ALL_DIAMONDS.length} />
+          ) : undefined,
+        items: group.items.map((item) => ({
+          ...item,
+          active: item.id === activeNav,
+          onClick: () => setActiveNav(item.id),
+        })),
+      })),
     [activeNav]
   )
 
@@ -162,7 +158,6 @@ function PolishedInventoryPage({ scenario }: { scenario?: number }) {
             title="Polished inventory"
             indicator
             environment="uat"
-            properties={[{ label: "Total Diamonds", value: filtered.length.toLocaleString() }]}
             actions={
               <>
                 <Button size="sm">

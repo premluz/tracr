@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "../../../packages/ds/src/styles/tokens.css";
+@import "../../../packages/ds/src/styles/motion.css";
 
 @source "../../../packages/ds/src/**/*.{ts,tsx}";
 

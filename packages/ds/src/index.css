@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "./styles/tokens.css";
 @import "./styles/tailwind-tokens.css";
+@import "./styles/motion.css";
 
 @custom-variant dark (&:is(.dark *));
 

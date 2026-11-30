@@ -129,6 +129,27 @@ export type { TableSelectionBarProps, TableSelectionAction } from "@/components/
 export { TableSkeleton } from "@/components/custom/table-skeleton"
 export type { TableSkeletonProps } from "@/components/custom/table-skeleton"
 
+export { ProcessIndicator } from "@/components/custom/process-indicator"
+export type {
+  ProcessIndicatorProps,
+  ProcessIndicatorStatus,
+  ProcessIndicatorSize,
+} from "@/components/custom/process-indicator"
+
+export {
+  LabEligibilityCell,
+  LabEligibilityPopoverCard,
+  LAB_ELIGIBILITY_CONFIG,
+} from "@/components/custom/lab-eligibility"
+export type {
+  LabEligibilityCellProps,
+  LabEligibilityPopoverCardProps,
+  LabEligibilityStatus,
+  LabEligibilityConfig,
+  LabCriterionItem,
+  LabCriterionState,
+} from "@/components/custom/lab-eligibility"
+
 export { InventoryTable, generateDiamonds, DIAMOND_STATUS_CONFIG } from "@/components/custom/inventory-table"
 export type { InventoryTableProps, Diamond, DiamondStatus, DiamondClarity, DiamondColour, DiamondShape } from "@/components/custom/inventory-table"
 
@@ -169,6 +190,18 @@ export {
   TableCell,
   TableCaption,
 } from "@/components/ui/table"
+export {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverAnchor,
+  HoverPopover,
+  HoverPopoverTrigger,
+  HoverPopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverDescription,
+} from "@/components/ui/popover"
 export {
   Tooltip,
   TooltipContent,

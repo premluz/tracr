@@ -65,44 +65,50 @@ export function TableSelectionBar({
       )}
     >
       {/* Left: selection info + Deselect + action buttons */}
-      <div className="flex shrink-0 items-center gap-2">
-        <span className="text-sm text-text-secondary">
-          <span className="font-medium text-text-primary">
-            {selectedCount.toLocaleString()}
+      <div className="flex shrink-0 items-center gap-6">
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-text-secondary">
+            <span className="font-medium text-text-primary">
+              {selectedCount.toLocaleString()}
+            </span>
+            {totalCount != null ? (
+              <>
+                {" of "}
+                <span className="font-medium text-text-primary">
+                  {totalCount.toLocaleString()}
+                </span>
+                {" "}{itemLabel ?? "selected"}
+              </>
+            ) : (
+              <> {itemLabel ?? "selected"}</>
+            )}
           </span>
-          {totalCount != null ? (
-            <>
-              {" of "}
-              <span className="font-medium text-text-primary">
-                {totalCount.toLocaleString()}
-              </span>
-              {" "}{itemLabel ?? "selected"}
-            </>
-          ) : (
-            <> {itemLabel ?? "selected"}</>
+
+          {onDeselect && (
+            <button
+              type="button"
+              onClick={onDeselect}
+              className="text-sm font-medium text-status-available underline underline-offset-2 hover:opacity-80 focus-visible:outline-none"
+            >
+              Deselect
+            </button>
           )}
-        </span>
+        </div>
 
-        {onDeselect && (
-          <button
-            type="button"
-            onClick={onDeselect}
-            className="text-sm font-medium text-status-available underline underline-offset-2 hover:opacity-80 focus-visible:outline-none"
-          >
-            Deselect
-          </button>
-        )}
-
-        {/* Action buttons — next to Deselect */}
-        {visible.map((a, i) => (
-          <ToolbarBtn key={i} onClick={a.onClick}>
-            {a.label}
-          </ToolbarBtn>
-        ))}
-        {overflow.length > 0 && (
-          <ToolbarBtn aria-label="More actions">
-            <MoreHorizontalIcon className="size-4" strokeWidth={iconStrokeWidth.regular} />
-          </ToolbarBtn>
+        {/* Action buttons */}
+        {(visible.length > 0 || overflow.length > 0) && (
+          <div className="flex items-center gap-2">
+            {visible.map((a, i) => (
+              <ToolbarBtn key={i} onClick={a.onClick}>
+                {a.label}
+              </ToolbarBtn>
+            ))}
+            {overflow.length > 0 && (
+              <ToolbarBtn aria-label="More actions">
+                <MoreHorizontalIcon className="size-4" strokeWidth={iconStrokeWidth.regular} />
+              </ToolbarBtn>
+            )}
+          </div>
         )}
       </div>
 

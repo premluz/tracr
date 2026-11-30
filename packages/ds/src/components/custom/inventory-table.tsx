@@ -1,11 +1,14 @@
 import * as React from "react"
 import type { ColumnDef, RowSelectionState } from "@tanstack/react-table"
 import {
+  ArchiveIcon,
   CheckIcon,
+  EyeIcon,
   LockIcon,
+  LockOpenIcon,
+  Share2Icon,
   TriangleAlertIcon,
   ArrowRightLeftIcon,
-  CircleCheckIcon,
   MoreHorizontalIcon,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -15,6 +18,10 @@ import { TableSelectionBar } from "@/components/custom/table-selection-bar"
 import { PaginationFooter } from "@/components/custom/pagination-footer"
 import { Status, type StatusColor, type StatusFill } from "@/components/custom/status"
 import { DiamondShapeIcon } from "@/components/custom/diamond-shape-icon"
+import {
+  LabEligibilityCell,
+  type LabEligibilityStatus,
+} from "@/components/custom/lab-eligibility"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
 import {
@@ -22,6 +29,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
 import { iconStrokeWidth } from "@/components/custom/icons/icon-weight"
 
@@ -42,7 +50,7 @@ export interface Diamond {
   carat: number
   clarity: DiamondClarity
   colour: DiamondColour
-  labEligible: boolean
+  labEligible: LabEligibilityStatus
   lastUpdated: string
   polishedCheck: "available" | "restricted"
   roughCheck: "available" | "restricted"
@@ -160,10 +168,9 @@ function buildColumns(
       header: "Lab eligible",
       size: 100,
       enableSorting: false,
-      cell: ({ getValue }) =>
-        getValue()
-          ? <CircleCheckIcon className="size-4.5 text-status-success" strokeWidth={iconStrokeWidth.regular} />
-          : null,
+      cell: ({ getValue }) => (
+        <LabEligibilityCell status={getValue() as LabEligibilityStatus} />
+      ),
     },
     {
       accessorKey: "polishedCheck",
@@ -191,15 +198,18 @@ function buildColumns(
       enableSorting: false,
       cell: ({ row }) => {
         const d = row.original
-        const items = [
-          rowActions?.onView     && { label: "View",     onClick: () => rowActions.onView!(d) },
-          rowActions?.onShare    && { label: "Share",    onClick: () => rowActions.onShare!(d) },
-          rowActions?.onTransfer && { label: "Transfer", onClick: () => rowActions.onTransfer!(d) },
-          rowActions?.onUnlock   && { label: "Unlock",   onClick: () => rowActions.onUnlock!(d) },
-          rowActions?.onArchive  && { label: "Archive",  onClick: () => rowActions.onArchive!(d) },
-        ].filter(Boolean) as { label: string; onClick: () => void }[]
+        const primaryItems = [
+          rowActions?.onView     && { label: "View",     icon: <EyeIcon strokeWidth={iconStrokeWidth.regular} />,            onClick: () => rowActions.onView!(d) },
+          rowActions?.onShare    && { label: "Share",    icon: <Share2Icon strokeWidth={iconStrokeWidth.regular} />,         onClick: () => rowActions.onShare!(d) },
+          rowActions?.onTransfer && { label: "Transfer", icon: <ArrowRightLeftIcon strokeWidth={iconStrokeWidth.regular} />, onClick: () => rowActions.onTransfer!(d) },
+          rowActions?.onUnlock   && { label: "Unlock",   icon: <LockOpenIcon strokeWidth={iconStrokeWidth.regular} />,       onClick: () => rowActions.onUnlock!(d) },
+        ].filter(Boolean) as { label: string; icon: React.ReactNode; onClick: () => void }[]
 
-        if (!items.length && !onRowMenuClick) return null
+        const archiveItem = rowActions?.onArchive
+          ? { label: "Archive", icon: <ArchiveIcon strokeWidth={iconStrokeWidth.regular} />, onClick: () => rowActions.onArchive!(d) }
+          : null
+
+        if (!primaryItems.length && !archiveItem && !onRowMenuClick) return null
 
         const isContextOpen = contextMenuState?.rowId === row.id
 
@@ -221,14 +231,24 @@ function buildColumns(
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              {items.map((item) => (
+              {primaryItems.map((item) => (
                 <DropdownMenuItem
                   key={item.label}
                   onClick={(e) => { e.stopPropagation(); item.onClick() }}
                 >
+                  {item.icon}
                   {item.label}
                 </DropdownMenuItem>
               ))}
+              {primaryItems.length > 0 && archiveItem && <DropdownMenuSeparator />}
+              {archiveItem && (
+                <DropdownMenuItem
+                  onClick={(e) => { e.stopPropagation(); archiveItem.onClick() }}
+                >
+                  {archiveItem.icon}
+                  {archiveItem.label}
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         )
@@ -248,13 +268,26 @@ function mkStatus(i: number): DiamondStatus {
   return "available"
 }
 
+function mkLabEligibility(i: number): LabEligibilityStatus {
+  const mod = i % 12
+  if (mod === 1) return "in-progress"
+  if (mod === 3) return "invalid-report"
+  if (mod === 4) return "initial"
+  if (mod === 5) return "in-progress"
+  if (mod === 7) return "not-processable"
+  if (mod === 9) return "processing"
+  if (mod === 10) return "pending"
+  if (mod === 11) return "warning"
+  return "eligible"
+}
+
 export function generateDiamonds(count = 3353): Diamond[] {
   return Array.from({ length: count }, (_, i) => ({
     id: `TR-${String(i + 1).padStart(5, "0")}`,
     carat: Math.round((1.5 + ((i * 37) % 150) / 100) * 1000) / 1000,
     clarity: CLARITIES[i % CLARITIES.length],
     colour: COLOURS[i % COLOURS.length],
-    labEligible: i % 4 !== 0,
+    labEligible: mkLabEligibility(i),
     lastUpdated: new Date(2023, 10, 27 - (i % 30), 13, i % 60).toISOString(),
     polishedCheck: (i % 7 === 0 ? "available" : "restricted") as Diamond["polishedCheck"],
     roughCheck: (i % 9 === 0 ? "available" : "restricted") as Diamond["roughCheck"],
